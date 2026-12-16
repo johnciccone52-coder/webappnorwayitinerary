@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Guida Interattiva al Lavoro in Norvegia</title>
+<style>
+  :root {
+    --no-red: #BA0C2F;
+    --no-blue: #00205B;
+    --bg: #F2F2F7;
+    --card: #FFFFFF;
+    --text: #1C1C1E;
+    --subtext: #636366;
+    --border: #E5E5EA;
+    --green: #28A745;
+    --accent-bg: #EEF3FA;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    background: #1c1c1e;
+    color: var(--text);
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+  }
+  .app-shell {
+    width: 100%;
+    max-width: 480px;
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    box-shadow: 0 0 30px rgba(0,0,0,0.4);
+  }
+  header {
+    background: linear-gradient(135deg, var(--no-blue) 0%, #00338D 75%, var(--no-red) 100%);
+    color: #fff;
+    padding: 18px 16px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+  header p {
+    margin: 3px 0 0;
+    font-size: 12px;
+    opacity: 0.9;
+  }
+  .flag-badge {
+    font-size: 22px;
+    background: rgba(255,255,255,0.18);
+    padding: 4px 9px;
+    border-radius: 10px;
+  }
+  main {
+    flex: 1;
+    padding: 14px 14px 86px;
+    overflow-y: auto;
+  }
+  .tab-view { display: none; animation: fadeIn 0.2s ease; }
+  .tab-view.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  }
+  .section-title {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--subtext);
+    margin: 6px 4px 8px;
+  }
+
+  /* Progress Bar */
+  .progress-wrap {
+    background: var(--border);
+    height: 8px;
+    border-radius: 99px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .progress-bar {
+    height: 100%;
+    background: var(--green);
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+
+  /* Roadmap items */
+  .step-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .step-item:last-child { border-bottom: none; padding-bottom: 2px; }
+  .check-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid var(--no-blue);
+    background: #fff;
+    flex-shrink: 0;
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    color: #fff;
+    cursor: pointer;
+  }
+  .check-btn.done {
+    background: var(--green);
+    border-color: var(--green);
+  }
+  .step-content { flex: 1; cursor: pointer; }
+  .step-title { font-weight: 600; font-size: 15px; margin-bottom: 2px; }
+  .step-sub { font-size: 12.5px; color: var(--subtext); }
+  .step-detail {
+    display: none;
+    margin-top: 8px;
+    padding: 10px;
+    background: var(--accent-bg);
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .step-detail.open { display: block; }
+
+  /* City Pills & Sectors */
+  .city-scroll {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+    scrollbar-width: none;
+  }
+  .city-scroll::-webkit-scrollbar { display: none; }
+  .city-pill {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    padding: 7px 13px;
+    border-radius: 99px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .city-pill.active {
+    background: var(--no-blue);
+    color: #fff;
+    border-color: var(--no-blue);
+  }
+  .sector-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .sector-card {
+    background: #fff;
+    border: 2px solid transparent;
+    border-radius: 14px;
+    padding: 12px;
+    cursor: pointer;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    transition: all 0.15s ease;
+  }
+  .sector-card.selected {
+    border-color: var(--no-red);
+    background: #FFF8F9;
+  }
+  .sector-icon { font-size: 24px; margin-bottom: 6px; }
+  .sector-name { font-weight: 700; font-size: 14px; margin-bottom: 3px; }
+  .sector-pay { font-size: 12px; color: var(--no-blue); font-weight: 600; }
+
+  .guide-box {
+    background: #fff;
+    border-radius: 14px;
+    padding: 14px;
+    border-left: 4px solid var(--no-red);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    margin-bottom: 12px;
+  }
+  .guide-box h3 {
+    margin: 0 0 6px;
+    font-size: 16px;
+    color: var(--no-blue);
+  }
+  .guide-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--accent-bg);
+    color: var(--no-blue);
+    margin: 8px 0 5px;
+    text-transform: uppercase;
+  }
+  .res-list {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+  .fb-chip {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #F0F2F5;
+    padding: 8px 10px;
+    border-radius: 9px;
+    margin-top: 6px;
+    font-size: 12.5px;
+  }
+  .copy-mini {
+    background: var(--no-blue);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* Forms & Calculator */
+  label { display: block; font-size: 12.5px; font-weight: 600; color: var(--subtext); margin-bottom: 4px; }
+  input, select, textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 15px;
+    background: #FAFAFC;
+    margin-bottom: 10px;
+    font-family: inherit;
+  }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .result-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .stat-box {
+    background: var(--accent-bg);
+    padding: 10px;
+    border-radius: 10px;
+  }
+  .stat-box.highlight {
+    background: var(--no-blue);
+    color: #fff;
+  }
+  .stat-label { font-size: 11.5px; opacity: 0.85; }
+  .stat-val { font-size: 17px; font-weight: 700; margin-top: 2px; }
+
+  .btn-primary {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 11px;
+    background: var(--no-red);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Bottom Tab Bar */
+  nav.tab-bar {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    max-width: 480px;
+    background: rgba(255,255,255,0.96);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 6px 0 10px;
+    z-index: 30;
+  }
+  .nav-btn {
+    border: none;
+    background: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--subtext);
+    cursor: pointer;
+  }
+  .nav-btn.active { color: var(--no-red); }
+  .nav-btn span.ico { font-size: 20px; }
+
+  .dict-item {
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .dict-item:last-child { border-bottom: none; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header>
+    <div class="header-top">
+      <div>
+        <h1>Lavoro in Norvegia</h1>
+        <p>Guida interattiva • Burocrazia, Lavoro & Stipendi</p>
+      </div>
+      <div class="flag-badge">🇳🇴</div>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB 1: ROADMAP -->
+    <section id="tab-roadmap" class="tab-view active">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="font-size:15px;">Avanzamento Pratiche</strong>
+          <span id="prog-text" style="font-size:13px; font-weight:700; color:var(--green);">0 / 5 completati</span>
+        </div>
+        <div class="progress-wrap"><div id="prog-bar" class="progress-bar"></div></div>
+      </div>
+
+      <div class="section-title">Passaggi Obbligatori (Tocca per i dettagli)</div>
+      <div class="card" id="roadmap-list"></div>
+    </section>
+
+    <!-- TAB 2: SETTORI & CITTÀ -->
+    <section id="tab-settori" class="tab-view">
+      <div class="section-title">1. Scegli la città di destinazione</div>
+      <div class="city-scroll" id="city-pills"></div>
+
+      <div class="section-title">2. Tocca un settore per la guida locale</div>
+      <div class="sector-grid" id="sector-grid"></div>
+
+      <div id="local-guide-container"></div>
+
+      <div class="section-title">Generatore Rapido Søknad (Lettera)</div>
+      <div class="card">
+        <div class="row-2">
+          <div>
+            <label>Tuo Nome</label>
+            <input type="text" id="app-name" placeholder="Es. Marco Rossi">
+          </div>
+          <div>
+            <label>Lingua</label>
+            <select id="app-lang">
+              <option value="en">Inglese (Standard)</option>
+              <option value="no">Norvegese (Bokmål)</option>
+            </select>
+          </div>
+        </div>
+        <label>Esperienza chiave / Certificazioni</label>
+        <input type="text" id="app-exp" placeholder="Es. 3 anni cucina, patente B, STCW">
+        <button class="btn-primary" onclick="generateSoknad()">Genera & Copia Lettera</button>
+        <textarea id="soknad-out" rows="5" style="margin-top:10px; font-size:13px;" readonly placeholder="La lettera apparirà qui..."></textarea>
+      </div>
+    </section>
+
+    <!-- TAB 3: STIPENDIO -->
+    <section id="tab-stipendio" class="tab-view">
+      <div class="section-title">Calcolatore Netto & Feriepenger</div>
+      <div class="card">
+        <div class="row-2">
+          <div>
+            <label>Paga Oraria Lorda (NOK)</label>
+            <input type="number" id="hourly-rate" value="230" oninput="calcSalary()">
+          </div>
+          <div>
+            <label>Ore / Settimana</label>
+            <input type="number" id="weekly-hours" value="37.5" step="0.5" oninput="calcSalary()">
+          </div>
+        </div>
+        <div class="row-2">
+          <div>
+            <label>Regime Fiscale</label>
+            <select id="tax-mode" onchange="calcSalary()">
+              <option value="0.25">Kildeskatt (25% fisso)</option>
+              <option value="0.31">Tabelltrekk (~31% medio)</option>
+            </select>
+          </div>
+          <div>
+            <label>Cambio 1 EUR in NOK</label>
+            <input type="number" id="eur-rate" value="11.6" step="0.1" oninput="calcSalary()">
+          </div>
+        </div>
+
+        <div class="result-grid">
+          <div class="stat-box">
+            <div class="stat-label">Lordo Mensile</div>
+            <div class="stat-val" id="res-gross">0 NOK</div>
+          </div>
+          <div class="stat-box highlight">
+            <div class="stat-label">Netto Mensile Stima</div>
+            <div class="stat-val" id="res-net">0 NOK</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Netto in Euro</div>
+            <div class="stat-val" id="res-eur">0 €</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Feriepenger (12%/anno)</div>
+            <div class="stat-val" id="res-ferie">0 NOK</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: COSTI & DIZIONARIO -->
+    <section id="tab-costi" class="tab-view">
+      <div class="section-title">Simulatore Costo della Vita Mensile</div>
+      <div class="card">
+        <label>Confronto Città</label>
+        <select id="cost-city" onchange="calcCosts()">
+          <option value="tromso">Tromsø & Nord Norvegia</option>
+          <option value="oslo">Oslo</option>
+          <option value="bergen">Bergen / Stavanger</option>
+        </select>
+        <div id="cost-breakdown" style="font-size:13.5px; line-height:1.7;"></div>
+      </div>
+
+      <div class="section-title">Dizionario Essenziale</div>
+      <div class="card" id="dict-list"></div>
+    </section>
+  </main>
+
+  <nav class="tab-bar">
+    <button class="nav-btn active" onclick="switchTab('roadmap', this)"><span class="ico">📋</span>Pratiche</button>
+    <button class="nav-btn" onclick="switchTab('settori', this)"><span class="ico">💼</span>Settori</button>
+    <button class="nav-btn" onclick="switchTab('stipendio', this)"><span class="ico">💰</span>Stipendio</button>
+    <button class="nav-btn" onclick="switchTab('costi', this)"><span class="ico">🏠</span>Costi & Info</button>
+  </nav>
+</div>
+
+<script>
+const roadmapData = [
+  { id: 1, title: "1. Registrazione UDI / Polizia", sub: "Entro 3 mesi dall'arrivo (cittadini UE/SEE)", detail: "Prenota appuntamento su udi.no e presentati al Politiet / SUA con passaporto o carta d'identità valida per l'espatrio e contratto di lavoro." },
+  { id: 2, title: "2. Skattekort & D-nummer / Fødselsnummer", sub: "Codice fiscale e aliquota tasse", detail: "Richiedi lo Skattekort su skatteetaten.no. Senza Skattekort il datore trattiene il 50% di tasse! Ti verrà assegnato un D-nummer (contratti < 6 mesi) o Fødselsnummer (> 6 mesi)." },
+  { id: 3, title: "3. Conto Corrente Norvegese & BankID", sub: "Indispensabile per stipendio e servizi digitali", detail: "Con contratto e D-nummer/Fødselsnummer apri un conto (SpareBank 1, DNB, Nordea). Il BankID serve per firmare contratti, accedere a NAV e sanità." },
+  { id: 4, title: "4. Fastlege (Medico di Base) & Helsenorge", sub: "Copertura sanitaria pubblica", detail: "Con il Fødselsnummer vieni assegnato automaticamente a un medico di base su helsenorge.no. Con il D-nummer hai comunque accesso alle cure urgenti." },
+  { id: 5, title: "5. Sindacato (Fagforening) & Feriepenger", sub: "Tutela contrattuale e ferie pagate", detail: "Valuta l'iscrizione a sindacati come Fellesforbundet o LO. Ricorda che il primo anno maturi i Feriepenger (10.2% o 12%) che vengono pagati a giugno dell'anno successivo." }
+];
+
+const cities = [
+  { id: "tromso", name: "Tromsø" },
+  { id: "oslo", name: "Oslo" },
+  { id: "bergen", name: "Bergen" },
+  { id: "trondheim", name: "Trondheim" },
+  { id: "stavanger", name: "Stavanger" },
+  { id: "lofoten", name: "Lofoten & Nordland" }
+];
+
+const sectors = [
+  { id: "pesca", icon: "🐟", name: "Pesca & Ittico", pay: "225–280 NOK/h" },
+  { id: "ristorazione", icon: "🍳", name: "Ristorazione & Hotel", pay: "205–250 NOK/h" },
+  { id: "edilizia", icon: "🏗️", name: "Edilizia & Impianti", pay: "240–310 NOK/h" },
+  { id: "logistica", icon: "🚚", name: "Logistica & Magazzini", pay: "220–265 NOK/h" },
+  { id: "sanita", icon: "🏥", name: "Sanità & Assistenza", pay: "245–330 NOK/h" },
+  { id: "tech", icon: "💻", name: "IT & Ingegneria", pay: "350–550 NOK/h" }
+];
+
+const citySectorGuides = {
+  tromso: {
+    pesca: {
+      sites: ["FINN.no (categoria Fiskeri / Havbruk)", "Arbeidsplassen.nav.no (filtro Tromsø)", "Fiskeribladet.no (annunci imbarco e stabilimenti)"],
+      companies: ["Karls Fisk & Skalldyr AS", "Nergård Havfiske / Sild", "Lerøy Aurora", "Adecco & Manpower Tromsø"],
+      fb: ["Italiani a Tromsø", "Jobb i Tromsø", "Fiskeri og sjømat jobb Norge"]
+    },
+    ristorazione: {
+      sites: ["FINN.no (Hotell og restaurant - Tromsø)", "Arbeidsplassen.nav.no", "Jobbsafari.no"],
+      companies: ["Scandic Ishavshotel / Grand Tromsø", "Clarion Hotel The Edge", "Radisson Blu Tromsø", "Full Steam & ristoranti zona Storgata"],
+      fb: ["Italiani a Tromsø", "Jobb i Tromsø", "Hotell og restaurant jobb Norge"]
+    },
+    default: {
+      sites: ["FINN.no (filtro Tromsø)", "Arbeidsplassen.nav.no", "Jobbnorge.no (enti pubblici e UiT)"],
+      companies: ["Adecco Tromsø", "Manpower Tromsø", "Jobzone Tromsø", "Personalhuset Tromsø"],
+      fb: ["Italiani a Tromsø", "Jobb i Tromsø", "Lavoro in Norvegia - Italiani"]
+    }
+  },
+  oslo: {
+    ristorazione: {
+      sites: ["FINN.no (Oslo - Restaurant/Uteliv)", "Arbeidsplassen.nav.no", "Osloby / portali catene alberghiere"],
+      companies: ["Strawberry (Nordic Choice) Oslo", "Thon Hotels Oslo", "Olivia Restauranter", "Adecco Horeca Oslo"],
+      fb: ["Italiani a Oslo", "Jobb i Oslo", "Restaurant og bar jobb i Oslo"]
+    },
+    default: {
+      sites: ["FINN.no (filtro Oslo)", "Arbeidsplassen.nav.no", "LinkedIn Jobs Norway", "Kode24.no (per IT)"],
+      companies: ["Randstad Oslo", "Adecco & Manpower Oslo", "Academic Work Oslo", "Posten Bring (logistica)"],
+      fb: ["Italiani a Oslo", "Jobb i Oslo", "Italiani in Norvegia"]
+    }
+  },
+  bergen: {
+    pesca: {
+      sites: ["FINN.no (Vestland / Bergen)", "Kyst.no (acquacoltura e salmoni)", "Fiskeribladet.no"],
+      companies: ["Lerøy Seafood Group (sede Bergen)", "Mowi", "Grieg Seafood", "Adecco Bergen"],
+      fb: ["Italiani a Bergen", "Jobb i Bergen", "Havbruk og oppdrett jobb"]
+    },
+    default: {
+      sites: ["FINN.no (filtro Bergen)", "Arbeidsplassen.nav.no", "Jobbnorge.no"],
+      companies: ["Manpower Bergen", "Adecco Bergen", "Jobzone Bergen", "Helse Bergen (sanità)"],
+      fb: ["Italiani a Bergen", "Jobb i Bergen", "Italiani in Norvegia"]
+    }
+  },
+  trondheim: {
+    default: {
+      sites: ["FINN.no (filtro Trondheim)", "Arbeidsplassen.nav.no", "Jobbnorge.no (NTNU e ricerca)"],
+      companies: ["Adecco Trondheim", "Manpower Trondheim", "Randstad Trondheim", "St. Olavs Hospital"],
+      fb: ["Italiani a Trondheim", "Jobb i Trondheim", "Italiani in Norvegia"]
+    }
+  },
+  stavanger: {
+    default: {
+      sites: ["FINN.no (filtro Stavanger / Rogaland)", "Offshore.no / Energi24", "Arbeidsplassen.nav.no"],
+      companies: ["Equinor / Aker Solutions (indotto)", "Adecco Stavanger", "Manpower Stavanger", "Personalhuset Rogaland"],
+      fb: ["Italiani a Stavanger", "Jobb i Stavanger", "Offshore og industri jobb Norge"]
+    }
+  },
+  lofoten: {
+    pesca: {
+      sites: ["FINN.no (Vågan / Vestvågøy / Nordland)", "Fiskeribladet.no", "Arbeidsplassen.nav.no"],
+      companies: ["Lofoten Viking", "J.M. Nilsen Fisk", "Insula / Lofotprodukt", "Stabilimenti a Svolvær, Leknes e Ballstad"],
+      fb: ["Jobb i Lofoten", "Italiani in Norvegia", "Fiskeri og sjømat jobb Norge"]
+    },
+    default: {
+      sites: ["FINN.no (filtro Nordland / Lofoten)", "Arbeidsplassen.nav.no"],
+      companies: ["Thon Hotel Lofoten (Svolvær)", "Scandic Leknes", "Widerøe Ground Handling", "Comuni di Vågan e Vestvågøy"],
+      fb: ["Jobb i Lofoten", "Lofoten oppslagstavle", "Italiani in Norvegia"]
+    }
+  }
+};
+
+let selectedCity = "tromso";
+let selectedSector = "pesca";
+let completedSteps = JSON.parse(localStorage.getItem("no_steps") || "[]");
+
+function renderRoadmap() {
+  const list = document.getElementById("roadmap-list");
+  list.innerHTML = roadmapData.map(item => {
+    const isDone = completedSteps.includes(item.id);
+    return `
+      <div class="step-item">
+        <button class="check-btn ${isDone ? 'done' : ''}" onclick="toggleStep(${item.id})">${isDone ? '✓' : ''}</button>
+        <div class="step-content" onclick="toggleDetail(${item.id})">
+          <div class="step-title">${item.title}</div>
+          <div class="step-sub">${item.sub}</div>
+          <div class="step-detail" id="det-${item.id}">${item.detail}</div>
+        </div>
+      </div>
+    `;
+  }).join("");
+  const pct = Math.round((completedSteps.length / roadmapData.length) * 100);
+  document.getElementById("prog-bar").style.width = pct + "%";
+  document.getElementById("prog-text").innerText = `${completedSteps.length} /${roadmapData.length} completati`;
+}
+
+function toggleStep(id) {
+  if (completedSteps.includes(id)) {
+    completedSteps = completedSteps.filter(x => x !== id);
+  } else {
+    completedSteps.push(id);
+  }
+  localStorage.setItem("no_steps", JSON.stringify(completedSteps));
+  renderRoadmap();
+}
+
+function toggleDetail(id) {
+  document.getElementById("det-" + id).classList.toggle("open");
+}
+
+function renderSectorsUI() {
+  document.getElementById("city-pills").innerHTML = cities.map(c =>
+    `<button class="city-pill ${c.id === selectedCity ? 'active' : ''}" onclick="selectCity('${c.id}')">${c.name}</button>`
+  ).join("");
+
+  document.getElementById("sector-grid").innerHTML = sectors.map(s =>
+    `<div class="sector-card ${s.id === selectedSector ? 'selected' : ''}" onclick="selectSector('${s.id}')">
+      <div class="sector-icon">${s.icon}</div>
+      <div class="sector-name">${s.name}</div>
+      <div class="sector-pay">${s.pay}</div>
+    </div>`
+  ).join("");
+
+  renderLocalGuide();
+}
+
+function selectCity(cityId) {
+  selectedCity = cityId;
+  renderSectorsUI();
+}
+
+function selectSector(sectorId) {
+  selectedSector = sectorId;
+  renderSectorsUI();
+}
+
+function renderLocalGuide() {
+  const cityObj = cities.find(c => c.id === selectedCity);
+  const sectorObj = sectors.find(s => s.id === selectedSector);
+  const cityData = citySectorGuides[selectedCity] || citySectorGuides.oslo;
+  const guide = cityData[selectedSector] || cityData.default;
+
+  document.getElementById("local-guide-container").innerHTML = `
+    <div class="guide-box">
+      <h3>${sectorObj.icon} ${sectorObj.name} a${cityObj.name}</h3>
+      <div style="font-size:12.5px; color:var(--subtext);">Retribuzione media indicativa: <strong>${sectorObj.pay}</strong></div>
+
+      <div class="guide-tag">🌐 Siti Web & Portali Annunci</div>
+      <ul class="res-list">
+        ${guide.sites.map(s => `<li>${s}</li>`).join("")}
+      </ul>
+
+      <div class="guide-tag">🏢 Aziende & Agenzie Locali (${cityObj.name})</div>
+      <ul class="res-list">
+        ${guide.companies.map(c => `<li>${c}</li>`).join("")}
+      </ul>
+
+      <div class="guide-tag">👥 Gruppi Facebook da cercare</div>
+      ${guide.fb.map(g => `
+        <div class="fb-chip">
+          <span><strong>${g}</strong></span>
+          <button class="copy-mini" onclick="copyText('${g.replace(/'/g, "\\'")}', this)">Copia nome</button>
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+function copyText(txt, btn) {
+  navigator.clipboard.writeText(txt);
+  const orig = btn.innerText;
+  btn.innerText = "Copiato!";
+  setTimeout(() => btn.innerText = orig, 1400);
+}
+
+function generateSoknad() {
+  const name = document.getElementById("app-name").value || "[Tuo Nome]";
+  const exp = document.getElementById("app-exp").value || "esperienza pratica e flessibilità";
+  const lang = document.getElementById("app-lang").value;
+  const cityObj = cities.find(c => c.id === selectedCity);
+  const sectorObj = sectors.find(s => s.id === selectedSector);
+
+  let text = "";
+  if (lang === "en") {
+    text = `Application: ${sectorObj.name} in${cityObj.name}\n\nDear Hiring Manager,\nMy name is ${name} and I am writing to express my strong interest in joining your team in${cityObj.name}. I bring ${exp}, strong work ethic, and immediate availability to adapt to shift work and Norwegian workplace standards.\n\nI would welcome the opportunity for a brief interview.\nBest regards,\n${name}`; } else { text = `Søknad: ${sectorObj.name} i ${cityObj.name}\n\nHei,\nJeg heter${name} og søker med dette på stilling innen ${sectorObj.name.toLowerCase()} i${cityObj.name}. Jeg har ${exp}, er punktlig, arbeidsom og klar til å starte på kort varsel.\n\nSer frem til å høre fra dere.\nMed vennlig hilsen,\n${name}`;
+  }
+  const out = document.getElementById("soknad-out");
+  out.value = text;
+  navigator.clipboard.writeText(text);
+}
+
+function calcSalary() {
+  const hourly = parseFloat(document.getElementById("hourly-rate").value) || 0;
+  const hours = parseFloat(document.getElementById("weekly-hours").value) || 0;
+  const tax = parseFloat(document.getElementById("tax-mode").value) || 0.25;
+  const eurRate = parseFloat(document.getElementById("eur-rate").value) || 11.6;
+
+  const grossMonth = hourly * hours * 4.33;
+  const netMonth = grossMonth * (1 - tax);
+  const netEur = netMonth / eurRate;
+  const ferieYear = (grossMonth * 12) * 0.12;
+
+  document.getElementById("res-gross").innerText = Math.round(grossMonth).toLocaleString("it-IT") + " NOK";
+  document.getElementById("res-net").innerText = Math.round(netMonth).toLocaleString("it-IT") + " NOK";
+  document.getElementById("res-eur").innerText = Math.round(netEur).toLocaleString("it-IT") + " €";
+  document.getElementById("res-ferie").innerText = Math.round(ferieYear).toLocaleString("it-IT") + " NOK";
+  calcCosts();
+}
+
+function calcCosts() {
+  const city = document.getElementById("cost-city").value;
+  const costs = {
+    tromso: { rent: 8500, food: 4200, transport: 650, label: "Tromsø (stanza in kollektiv + spesa)" },
+    oslo: { rent: 9500, food: 4000, transport: 897, label: "Oslo (stanza in kollektiv + abbonamento Ruter)" },
+    bergen: { rent: 8000, food: 4000, transport: 755, label: "Bergen / Stavanger (stanza + Skyss/Kolumbus)" }
+  }[city];
+
+  const totalCost = costs.rent + costs.food + costs.transport;
+  const netStr = document.getElementById("res-net").innerText.replace(/\./g, "").replace(" NOK", "");
+  const netVal = parseFloat(netStr) || 0;
+  const saving = netVal - totalCost;
+
+  document.getElementById("cost-breakdown").innerHTML = `
+    <div><strong>Affitto (stanza condivisa):</strong> ~${costs.rent.toLocaleString("it-IT")} NOK</div>
+    <div><strong>Spesa alimentare:</strong> ~${costs.food.toLocaleString("it-IT")} NOK</div>
+    <div><strong>Trasporti locali:</strong> ~${costs.transport.toLocaleString("it-IT")} NOK</div>
+    <hr style="border:none; border-top:1px solid var(--border); margin:8px 0;">
+    <div><strong>Totale spese base:</strong> ${totalCost.toLocaleString("it-IT")} NOK/mese</div>
+    <div style="color:${saving >= 0 ? 'var(--green)' : 'var(--no-red)'}; font-weight:700;">
+      Risparmio stimato dal tuo netto: ${saving.toLocaleString("it-IT")} NOK/mese
+    </div>
+  `;
+}
+
+const dictTerms = [
+  { term: "Skattekort", desc: "Tessera fiscale digitale indispensabile per non subire la trattenuta d'emergenza del 50%." },
+  { term: "Feriepenger", desc: "Indennità ferie (10,2% o 12% del lordo annuo) pagata a giugno dell'anno successivo." },
+  { term: "Arbeidskontrakt", desc: "Contratto di lavoro scritto obbligatorio per legge in Norvegia, anche per lavori brevi." },
+  { term: "Oppsigelsestid", desc: "Periodo di preavviso di licenziamento o dimissioni (spesso 14 giorni in prova, poi 1-3 mesi)." },
+  { term: "Kildeskatt (PAYE)", desc: "Regime fiscale semplificato al 25% fisso per i lavoratori stranieri al primo ingresso." }
+];
+
+function renderDict() {
+  document.getElementById("dict-list").innerHTML = dictTerms.map(d => `
+    <div class="dict-item">
+      <strong style="color:var(--no-blue);">${d.term}</strong>
+      <div style="font-size:13px; color:var(--subtext); margin-top:2px;">${d.desc}</div>
+    </div>
+  `).join("");
+}
+
+function switchTab(tabId, btn) {
+  document.querySelectorAll(".tab-view").forEach(el => el.classList.remove("active"));
+  document.getElementById("tab-" + tabId).classList.add("active");
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+}
+
+renderRoadmap();
+renderSectorsUI();
+calcSalary();
+renderDict();
+</script>
+</body>
+</html>
